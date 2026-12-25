@@ -134,7 +134,7 @@ export function buildDorm(THREE, scene, H, car) {
     // the pencil: yellow body, wood tip, a pink eraser
     const pen = new THREE.Group(); nb.add(pen); D.pencil = pen; D.nb = nb;
     const body = cyl(THREE, pen, .0035, .0035, .15, std(THREE, 0xe0b23a, .6), 0, 0, 0, 6); body.rotation.z = Math.PI / 2;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(.0035, .018, 6), std(THREE, 0xd9b48a, .8)); tip.rotation.z = Math.PI / 2; tip.position.x = .084; pen.add(tip);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(.0035, .018, 6), std(THREE, 0xd9b48a, .8)); tip.rotation.z = -Math.PI / 2; tip.position.x = .084; pen.add(tip);
     const er = cyl(THREE, pen, .0036, .0036, .014, std(THREE, 0xe39a9a, .8), -.082, 0, 0, 8); er.rotation.z = Math.PI / 2; cyl(THREE, pen, .0038, .0038, .01, std(THREE, 0xb8b8b4, .4, .6), -.072, 0, 0, 8).rotation.z = Math.PI / 2;
     pen.position.set(.16, .042, .06); pen.rotation.set(0, .5, 0); D.penRest = { p: pen.position.clone(), r: pen.rotation.clone() }; }
   // calculator, mug of pens, eraser shavings, highlighter
@@ -145,9 +145,11 @@ export function buildDorm(THREE, scene, H, car) {
   for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.002 + rnd() * .002, 4, 3), std(THREE, 0xd8a8a8, .9)); s.position.set(DX - .2 + rnd() * .1, DT + .002, DZ + .22 + rnd() * .05); s.scale.y = .4; room.add(s); }   // eraser crumbs
   // the desk lamp: weighted base, two arms, a shade, warm bulb
   { const lp = new THREE.Group(); lp.position.set(DX + .62, DT, DZ - .2); room.add(lp); D.lampObj = lp; const blk = std(THREE, 0x202226, .45, .3);
-    cyl(THREE, lp, .065, .07, .02, blk, 0, .01, 0, 20); const a1 = cyl(THREE, lp, .007, .007, .3, blk, -.04, .16, .02, 8); a1.rotation.z = .3; const a2 = cyl(THREE, lp, .007, .007, .26, blk, -.15, .37, .04, 8); a2.rotation.z = -1.1;
-    const shade = new THREE.Mesh(new THREE.ConeGeometry(.07, .1, 20, 1, true), std(THREE, 0x2a2c30, .5, .2, { side: THREE.DoubleSide })); shade.position.set(-.27, .42, .05); shade.rotation.z = .5; lp.add(shade);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffd9a0, emissiveIntensity: 1.6 })); bulb.position.set(-.285, .4, .05); bulb.userData.noGlow = true; lp.add(bulb); D.bulb = bulb;
+    cyl(THREE, lp, .065, .07, .02, blk, 0, .01, 0, 20); // base -> elbow (-.084, .303) -> shade top (-.24, .46): each arm ends where the next part starts
+    const a1 = cyl(THREE, lp, .007, .007, .3, blk, -.04, .16, .03, 8); a1.rotation.z = .3; const a2 = cyl(THREE, lp, .007, .007, .225, blk, -.162, .3815, .03, 8); a2.rotation.z = .785;
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(.011, 10, 8), blk); elbow.position.set(-.084, .303, .03); lp.add(elbow);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(.07, .1, 20, 1, true), std(THREE, 0x2a2c30, .5, .2, { side: THREE.DoubleSide })); shade.position.set(-.265, .4167, .03); shade.rotation.z = -.5236; lp.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffd9a0, emissiveIntensity: 1.6 })); bulb.position.set(-.275, .40, .03); bulb.userData.noGlow = true; lp.add(bulb); D.bulb = bulb;
     const L = new THREE.SpotLight(0xffd6a0, 3.2, 3.2, .95, .6, 1.6); L.position.set(DX + .62 - .29, DT + .39, DZ - .15); L.target.position.set(DX - .1, DT, DZ + .15); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); L.shadow.bias = -.0008; L.shadow.normalBias = .02; scene.add(L, L.target); D.lamp = L;
     const fill = new THREE.PointLight(0xffc890, .5, 6, 1.4); fill.position.set(DX + .1, 1.4, DZ + .5); scene.add(fill); D.fill = fill; D.lampOn = true; }
   // three empty cans by the laptop, plain silver; the fourth goes beside them

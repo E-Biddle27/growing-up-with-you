@@ -43,7 +43,7 @@ export function car(THREE, at, color = 0x9fb0c2, style = 'hatch') {
   else {   // the two sides, and between them a middle with a real load space behind the hatch
     const slab = (pts, z0, z1, mat, bt, bs) => { const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: z1 - z0 - bt * 2, bevelEnabled: true, bevelThickness: bt, bevelSize: bs, bevelSegments: 3 }); geo.translate(0, 0, z0 + bt); const m = shade(new THREE.Mesh(geo, mat)); g.add(m); return m; };
     for (const k of [1, -1]) { const zz = (a, b) => k > 0 ? [a, b] : [-b, -a]; slab(body, ...zz(W / 2 - .12, W / 2), paint, .05, .05); slab(glassPts, ...zz(W / 2 - .06, W / 2 + .015), glass, .01, .01); }
-    const fl = .6, top = roofY - .14, inX = -1.2, yy = clip(back, fl, top), front = body.slice(4, body.findIndex((p, i) => i > 4 && p[1] < .5) + 1);
+    const fl = .6, top = roofY - .14, inX = -1.2, yy = clip(back, fl, top), front = body.slice(4, body.findIndex((p, i) => i > 4 && p[1] < (style === 'jeep' ? .55 : .5)) + 1);   // the Jeep's sill sits at .5: without the slack its hood got no middle
     slab([back[0], yy[0], [inX, fl], [inX, top], yy[yy.length - 1], roofEnd, ...front], -W / 2 + .06, W / 2 - .06, paint, .001, .05);
     const lin = new THREE.ExtrudeGeometry(new THREE.Shape([...clip(back, fl + .055, top - .055), [inX - .055, top - .055], [inX - .055, fl + .055]].map(p => new THREE.Vector2(...p))), { depth: W - .25, bevelEnabled: false }); lin.translate(0, 0, -(W - .25) / 2);
     g.add(new THREE.Mesh(lin, std(THREE, 0x3a3a40, .95, 0, { side: THREE.BackSide })));

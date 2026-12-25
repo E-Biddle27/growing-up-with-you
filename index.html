@@ -729,7 +729,7 @@ function tapPlan(x, y, w, h) {
   floodAt = null; const c = cam.position, flat = p => Math.hypot(p.x - c.x, p.z - c.z), hit = SC?.stage || S.pov ? null : firstSolid(), st = SC?.steps?.[S.step];
   const need = needAt(x, y, w, h) || (hit && hit.distance < 16 && hits.find(hb => !hb.userData.quiet && !tapOf(hb).startsWith('door:') && (inside(hit.object, hb.userData.target) || new THREE.Box3().setFromObject(hb.userData.target).expandByScalar(.12).containsPoint(hit.point)))) || null;   // or right on a bit of it that shows, or on something standing on it
   if (need) {
-    const t = tapOf(need), o = centerOf(need.userData.target), opt = st?.options?.find(q => q.tap === t), room = opt ? st.room || [] : [st?.goal?.at || st?.goal?.spot].filter(Boolean), there = room.includes(S.at) && !WALK.on;
+    const t = tapOf(need), o = centerOf(need.userData.target), opt = st?.options?.find(q => q.tap === t), room = opt ? st.room || [] : [st?.goal?.at || st?.goal?.spot].filter(Boolean), there = !!SC?.stage || (room.includes(S.at) && !WALK.on);   // a set scene has nowhere to walk: a tap on the thing is enough, however far (her Jeep at the curb)
     if (!there && flat(o) > 2.2 && !S.sitting) {
       const Q = G.quest_spots || {}, k = Object.keys(Q).find(k => k === t || k.startsWith(t + '@')), to = room.length ? opt ? bestSpot(room, o) : room[0] : bestSpot(Object.keys(SP), o, { see: true }), f = k && Q[k].spot === to ? Q[k].f : null;
       const r = to && routeTo(to, o, { f }); if (r) return walkTo3('to need', r, redo(t), t); if (GD.h > 0) return act('to need', () => stepToward({ point: o }, y));
