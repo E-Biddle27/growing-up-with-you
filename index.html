@@ -1033,7 +1033,12 @@ function beginStep() {
   if (H.objs?.eric_photo) addTarget('obj:eric_photo', photoTap, null, true);   // found by chance: no glow, no hint
   if (st.enter && !st._entered && (!st.room || st.room.includes(S.at))) { st._entered = true; S.cut = true; run(st.enter, () => { S.cut = false; guide(); }); }
   guide(); checkGoal();
+  if (SC.stage && st.goal?.tap) faceGoal(st);
 }
+// a set scene only lets him turn so far: if the thing to tap sits past that (the dorm's mini fridge), turn him to it so it can't be missed
+function faceGoal(st) { const o = targetObj(st.goal.tap); if (!o) return; const p = o.getWorldPosition(new THREE.Vector3()), c = cam.position, yaw = Math.atan2(-(p.x - c.x), -(p.z - c.z));
+  if (Math.abs(wrapA(yaw - cam.rotation.y)) < 1.0) return; const myRun = RUN, i = S.step;
+  setTimeout(() => { if (RUN !== myRun || S.step !== i || S.cut) return; glide({ x: c.x, y: c.y, z: c.z, yaw, pitch: Math.max(-.7, Math.atan2(p.y + .4 - c.y, Math.hypot(p.x - c.x, p.z - c.z))) }, 1100); }, 900); }
 /* what a glanced-at thing does back: a small sound and a small physical answer, nothing said */
 function pulseLight(o, color, power, ms, flick) { if (!o) return; const c = centerOf(o), L = new THREE.PointLight(color, 0, 2.6, 1.6); const v = cam.position.clone().sub(c).setY(0).normalize().multiplyScalar(.35); L.position.copy(c).add(v); H.scene.add(L); const t0 = performance.now();
   const step = () => { const k = (performance.now() - t0) / ms; if (k >= 1 || !L.parent) { H.scene.remove(L); return; } L.intensity = power * Math.sin(Math.min(1, k * 4) * Math.PI / 2) * (1 - Math.max(0, k - .7) / .3) * (flick ? .75 + .25 * Math.sin(performance.now() * .05) : 1); requestAnimationFrame(step); }; step(); }
